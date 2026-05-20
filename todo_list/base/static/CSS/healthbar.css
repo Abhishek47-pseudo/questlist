@@ -1,0 +1,18 @@
+.health-bar {
+    width: 300px;
+    height: 30px;
+    border: 1px solid #000;
+    position: relative;
+    margin-top: 20px;
+  }
+  .health-bar .bar {
+    height: 100%;
+    background-color: green;
+  }
+  .health-bar .damage {
+    height: 100%;
+    background-color: red;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }

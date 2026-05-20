@@ -1,0 +1,23 @@
+{% extends 'base/main.html' %}
+{% load static %}
+
+{% block title %}<title>Delete Quest — QuestList</title>{% endblock %}
+
+{% block body %}
+<div style="max-width:500px; margin:2rem auto;" class="fade-in">
+    <div class="card" style="text-align:center;">
+        <h2 class="card-title" style="margin-bottom:1rem;">🗑️ Abandon Quest?</h2>
+        <p style="color:var(--text-secondary); margin-bottom:1.5rem;">
+            Are you sure you want to abandon the quest <strong class="text-gold">"{{ task }}"</strong>?
+            This action cannot be undone.
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <div style="display:flex; gap:1rem; justify-content:center;">
+                <a href="{% url 'tasks_and_inventory' %}" class="btn btn-secondary">Keep Quest</a>
+                <button type="submit" class="btn btn-danger">Abandon Quest 🗑️</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock body %}

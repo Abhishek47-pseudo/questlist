@@ -1,0 +1,168 @@
+{% extends 'base/main.html' %}
+{% load static %}
+
+{% block title %}<title>Shop — QuestList</title>{% endblock %}
+
+{% block head %}
+<style>
+    .shop-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .coin-display {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        background: rgba(245, 158, 11, 0.1);
+        border: 1px solid var(--border-gold);
+        border-radius: var(--radius-lg);
+        font-family: var(--font-heading);
+        font-size: 1.1rem;
+        color: var(--gold);
+    }
+
+    .shop-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1rem;
+    }
+
+    .shop-item {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .shop-item:hover {
+        border-color: var(--border-gold);
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .shop-item-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1rem;
+    }
+
+    .shop-item-icon {
+        font-size: 2.2rem;
+        width: 56px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.04);
+    }
+
+    .shop-item-name {
+        font-family: var(--font-heading);
+        font-size: 1rem;
+        color: var(--text-primary);
+    }
+
+    .shop-item-rarity {
+        margin-top: 2px;
+    }
+
+    .shop-item-desc {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+        flex: 1;
+        margin-bottom: 1rem;
+    }
+
+    .shop-item-stats {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .item-stat {
+        font-size: 0.8rem;
+        padding: 4px 10px;
+        border-radius: var(--radius-sm);
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .shop-item-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    .shop-item-price {
+        font-family: var(--font-heading);
+        font-size: 1.1rem;
+        color: var(--gold);
+    }
+</style>
+{% endblock head %}
+
+{% block body %}
+<div class="shop-header fade-in">
+    <div class="page-header">
+        <h1 class="page-title">🛒 Item Shop</h1>
+        <p class="page-subtitle">Spend your hard-earned gold on weapons and potions</p>
+    </div>
+    <div class="coin-display">💰 {{ total_coins }} Gold</div>
+</div>
+
+<div class="shop-grid">
+    {% for item in items %}
+    <div class="shop-item fade-in" style="animation-delay: {{ forloop.counter0 }}00ms;">
+        <div class="shop-item-header">
+            <div class="shop-item-icon">
+                {% if item.damage > 0 %}⚔️{% elif item.healing > 0 %}🧪{% else %}📦{% endif %}
+            </div>
+            <div>
+                <div class="shop-item-name">{{ item.name }}</div>
+                <span
+                    class="badge badge-{% if item.rarity == 'legendary' %}gold{% elif item.rarity == 'epic' %}purple{% elif item.rarity == 'rare' %}sapphire{% elif item.rarity == 'uncommon' %}emerald{% else %}gold{% endif %} shop-item-rarity">{{
+                    item.get_rarity_display }}</span>
+            </div>
+        </div>
+        <p class="shop-item-desc">{{ item.description }}</p>
+        <div class="shop-item-stats">
+            {% if item.damage > 0 %}
+            <span class="item-stat text-ruby">⚔️ {{ item.damage }} Damage</span>
+            {% endif %}
+            {% if item.healing > 0 %}
+            <span class="item-stat text-emerald">❤️ +{{ item.healing }} HP</span>
+            {% endif %}
+        </div>
+        <div class="shop-item-footer">
+            <span class="shop-item-price">💰 {{ item.price }}</span>
+            <form action="{% url 'purchase_item' item.id %}" method="post">
+                {% csrf_token %}
+                {% if total_coins >= item.price %}
+                <button type="submit" class="btn btn-primary btn-sm">Buy Now</button>
+                {% else %}
+                <button type="button" class="btn btn-secondary btn-sm" disabled style="opacity:0.5;">Not Enough
+                    Gold</button>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state" style="grid-column: 1 / -1;">
+        <div class="empty-state-icon">🛒</div>
+        <p class="empty-state-text">The shop is empty. Check back later!</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock body %}

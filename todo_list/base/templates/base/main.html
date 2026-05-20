@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="QuestList — A gamified task manager. Turn your to-do list into an RPG adventure.">
+    {% block title %}<title>QuestList — Slay Your Tasks</title>{% endblock title %}
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Base Styles -->
+    <link rel="stylesheet" href="{% static 'CSS/main.css' %}" type="text/css">
+    {% block head %}{% endblock head %}
+</head>
+<body>
+    <!-- Toast Messages -->
+    {% if messages %}
+    <div class="toast-container" id="toast-container">
+        {% for message in messages %}
+        <div class="toast toast-{{ message.tags }}" onclick="this.remove()">
+            <span class="toast-icon">
+                {% if message.tags == 'success' %}✨{% elif message.tags == 'error' %}💀{% elif message.tags == 'warning' %}⚠️{% elif message.tags == 'info' %}💡{% else %}📜{% endif %}
+            </span>
+            <span class="toast-text">{{ message }}</span>
+            <span class="toast-close">&times;</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a class="nav-brand" href="{% url 'tasks_and_inventory' %}">
+                <span class="brand-icon">⚔️</span>
+                <span class="brand-text">QuestList</span>
+            </a>
+
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="{% url 'tasks_and_inventory' %}" class="nav-link {% if request.resolver_match.url_name == 'tasks_and_inventory' %}active{% endif %}">
+                    <span class="nav-icon">🏠</span> Dashboard
+                </a></li>
+                <li><a href="{% url 'shop' %}" class="nav-link {% if request.resolver_match.url_name == 'shop' %}active{% endif %}">
+                    <span class="nav-icon">🛒</span> Shop
+                </a></li>
+                <li><a href="{% url 'challenges' %}" class="nav-link {% if request.resolver_match.url_name == 'challenges' %}active{% endif %}">
+                    <span class="nav-icon">⚔️</span> Challenges
+                </a></li>
+                <li><a href="{% url 'friends' %}" class="nav-link {% if request.resolver_match.url_name == 'friends' %}active{% endif %}">
+                    <span class="nav-icon">🤝</span> Allies
+                </a></li>
+                <li><a href="{% url 'leaderboard' %}" class="nav-link {% if request.resolver_match.url_name == 'leaderboard' %}active{% endif %}">
+                    <span class="nav-icon">🏆</span> Leaderboard
+                </a></li>
+            </ul>
+
+            <div class="nav-user">
+                {% if request.user.is_authenticated %}
+                <a href="{% url 'profile' %}" class="user-badge">
+                    <span class="user-avatar">⚡</span>
+                    <span class="user-name">{{ request.user.username }}</span>
+                </a>
+                <form action="{% url 'logout' %}" method="post" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">Logout</button>
+                </form>
+                {% else %}
+                <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Content -->
+    <main class="main-content">
+        {% block body %}{% endblock body %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>⚔️ QuestList — Slay Your Tasks. Level Up Your Life.</p>
+    </footer>
+
+    <script>
+        // Mobile nav toggle
+        document.getElementById('navToggle')?.addEventListener('click', function() {
+            document.getElementById('navLinks').classList.toggle('show');
+        });
+
+        // Auto-dismiss toasts
+        setTimeout(() => {
+            document.querySelectorAll('.toast').forEach((toast, i) => {
+                setTimeout(() => {
+                    toast.style.animation = 'slideOut 0.4s ease forwards';
+                    setTimeout(() => toast.remove(), 400);
+                }, 3000 + i * 500);
+            });
+        }, 100);
+    </script>
+    {% block scripts %}{% endblock scripts %}
+</body>
+</html>

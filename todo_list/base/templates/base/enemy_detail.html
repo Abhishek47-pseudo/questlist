@@ -1,0 +1,295 @@
+{% extends 'base/main.html' %}
+{% load static %}
+
+{% block title %}<title>{{ enemy.name }} — QuestList</title>{% endblock %}
+
+{% block head %}
+<style>
+    .fight-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-top: 1rem;
+    }
+
+    .fighter-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .fighter-card.enemy-side {
+        border-color: rgba(239, 68, 68, 0.2);
+    }
+
+    .fighter-card.player-side {
+        border-color: rgba(16, 185, 129, 0.2);
+    }
+
+    .fighter-avatar {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+
+    .fighter-avatar img {
+        max-width: 120px;
+        max-height: 120px;
+        border-radius: var(--radius-md);
+        object-fit: cover;
+        box-shadow: var(--shadow-md);
+    }
+
+    .fighter-name {
+        font-family: var(--font-heading);
+        font-size: 1.4rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .fighter-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 1rem 0;
+    }
+
+    .fighter-stat {
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: var(--radius-sm);
+    }
+
+    .fighter-stat-value {
+        font-family: var(--font-heading);
+        font-size: 1.1rem;
+        font-weight: 700;
+        display: block;
+    }
+
+    .fighter-stat-label {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+    }
+
+    .combat-actions {
+        margin-top: 2rem;
+    }
+
+    .combat-actions .card {
+        text-align: center;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 1rem;
+    }
+
+    .damage-warning {
+        margin-top: 1.5rem;
+        padding: 1rem;
+        background: rgba(239, 68, 68, 0.08);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        border-radius: var(--radius-md);
+        color: var(--ruby-light);
+        font-size: 0.9rem;
+    }
+
+    .overdue-list {
+        margin-top: 1rem;
+    }
+
+    .overdue-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: var(--radius-sm);
+        margin-bottom: 4px;
+        font-size: 0.85rem;
+    }
+
+    .weapon-select {
+        margin-top: 1rem;
+    }
+
+    .weapon-select label {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+    }
+
+    .weapon-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: var(--radius-sm);
+        margin-bottom: 4px;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    .weapon-option:hover {
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    @media (max-width: 700px) {
+        .fight-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock head %}
+
+{% block body %}
+<div class="page-header fade-in">
+    <a href="{% url 'challenges' %}" style="font-size:0.9rem;">← Back to Challenges</a>
+    <h1 class="page-title" style="margin-top:8px;">⚔️ Battle: {{ enemy.name }}</h1>
+</div>
+
+<div class="fight-layout">
+    <!-- Enemy Side -->
+    <div class="fighter-card enemy-side fade-in">
+        <div class="fighter-avatar">
+            {% if enemy.display_picture %}
+            <img src="{{ enemy.display_picture.url }}" alt="{{ enemy.name }}">
+            {% else %}
+            👹
+            {% endif %}
+        </div>
+        <h2 class="fighter-name text-ruby">{{ enemy.name }}</h2>
+        <div class="stat-bar stat-bar-enemy" style="margin-top:8px;">
+            <div class="stat-bar-fill" style="width: {% widthratio enemy.health enemy.max_health 100 %}%;"></div>
+        </div>
+        <span class="stat-label">
+            <span>HP: {{ enemy.health }} / {{ enemy.max_health }}</span>
+        </span>
+        <div class="fighter-stats">
+            <div class="fighter-stat">
+                <span class="fighter-stat-value text-ruby">{{ enemy.damage_strength }}</span>
+                <span class="fighter-stat-label">Damage</span>
+            </div>
+            <div class="fighter-stat">
+                <span class="fighter-stat-value">{{ enemy.attack_frequency_hours }}h</span>
+                <span class="fighter-stat-label">Attack Rate</span>
+            </div>
+        </div>
+
+        {% if damage_to_be_received > 0 %}
+        <div class="damage-warning">
+            ⚠️ Enemy will deal <strong>{{ damage_to_be_received }}</strong> damage based on your {{ overdue_tasks|length
+            }} overdue quest{{ overdue_tasks|length|pluralize }}!
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Player Side -->
+    <div class="fighter-card player-side fade-in" style="animation-delay: 0.1s;">
+        <div class="fighter-avatar">⚡</div>
+        <h2 class="fighter-name text-emerald">{{ request.user.username|title }}</h2>
+        <div class="stat-bar stat-bar-health" style="margin-top:8px;">
+            <div class="stat-bar-fill" style="width: {{ profile.health_percent }}%;"></div>
+        </div>
+        <span class="stat-label">
+            <span>HP: {{ profile.health }} / {{ profile.max_health }}</span>
+        </span>
+        <div class="fighter-stats">
+            <div class="fighter-stat">
+                <span class="fighter-stat-value text-gold">{{ profile.level }}</span>
+                <span class="fighter-stat-label">Level</span>
+            </div>
+            <div class="fighter-stat">
+                <span class="fighter-stat-value">{{ profile.total_exp }}</span>
+                <span class="fighter-stat-label">Total XP</span>
+            </div>
+        </div>
+
+        <!-- Inventory Weapons -->
+        {% if inventory %}
+        <div class="weapon-select">
+            <h4 style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:8px;">Your Items:</h4>
+            {% for inv_item in inventory %}
+            <div class="weapon-option">
+                {% if inv_item.item.damage > 0 %}⚔️{% elif inv_item.item.healing > 0 %}🧪{% endif %}
+                {{ inv_item.item.name }} (x{{ inv_item.quantity }})
+                {% if inv_item.item.damage > 0 %}
+                <span class="text-ruby" style="font-size:0.8rem;">+{{ inv_item.item.damage }} DMG</span>
+                {% elif inv_item.item.healing > 0 %}
+                <span class="text-emerald" style="font-size:0.8rem;">+{{ inv_item.item.healing }} HP</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Combat Actions -->
+<div class="combat-actions fade-in" style="animation-delay: 0.2s; margin-top:2rem;">
+    <div class="card" style="text-align:center;">
+        <h3 class="card-title mb-1">⚔️ Combat Actions</h3>
+        <p class="text-muted" style="font-size:0.85rem;">Choose your action. Base attack: {{
+            profile.level|add:profile.level|add:5 }} damage.</p>
+        <div class="action-buttons">
+            <form action="{% url 'attack_enemy' enemy.id %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-lg">⚔️ Attack ({{ profile.level|add:profile.level|add:5
+                    }} DMG)</button>
+            </form>
+
+            {% for inv_item in inventory %}
+            {% if inv_item.item.damage > 0 %}
+            <form action="{% url 'attack_enemy' enemy.id %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="item_id" value="{{ inv_item.id }}">
+                <button type="submit" class="btn btn-purple">⚔️ {{ inv_item.item.name }} (+{{ inv_item.item.damage
+                    }})</button>
+            </form>
+            {% endif %}
+            {% if inv_item.item.healing > 0 %}
+            <form action="{% url 'use_item' inv_item.id %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">🧪 {{ inv_item.item.name }} (+{{ inv_item.item.healing }}
+                    HP)</button>
+            </form>
+            {% endif %}
+            {% endfor %}
+
+            <form action="{% url 'fight_enemy' enemy.id %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-lg">💥 Let Enemy Attack</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Due Tasks -->
+{% if due_tasks %}
+<div class="card mt-2 fade-in" style="animation-delay: 0.3s;">
+    <h3 class="card-title">📋 Your Active Quests</h3>
+    <p class="text-muted" style="font-size:0.85rem; margin-bottom:1rem;">Complete these to reduce enemy damage!</p>
+    <div class="overdue-list">
+        {% for task in due_tasks %}
+        <div class="overdue-item">
+            {% if task.is_overdue %}
+            <span class="badge badge-ruby">Overdue</span>
+            {% else %}
+            <span class="badge badge-sapphire">Active</span>
+            {% endif %}
+            <span>{{ task.title }}</span>
+            {% if task.due_date %}
+            <span class="text-muted" style="margin-left:auto; font-size:0.8rem;">📅 {{ task.due_date }}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock body %}

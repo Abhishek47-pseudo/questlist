@@ -1,0 +1,158 @@
+{% extends 'base/main.html' %}
+{% load static %}
+
+{% block title %}<title>Challenges — QuestList</title>{% endblock %}
+
+{% block head %}
+<style>
+  .challenges-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .enemy-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .enemy-card:hover {
+    border-color: rgba(239, 68, 68, 0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(239, 68, 68, 0.1);
+  }
+
+  .enemy-banner {
+    height: 120px;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(139, 92, 246, 0.15));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .enemy-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 100%, rgba(0, 0, 0, 0.5) 0%, transparent 70%);
+  }
+
+  .enemy-banner img {
+    max-height: 100px;
+    max-width: 100px;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+    position: relative;
+    z-index: 1;
+    box-shadow: var(--shadow-md);
+  }
+
+  .enemy-banner-icon {
+    font-size: 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .enemy-body {
+    padding: 1.5rem;
+  }
+
+  .enemy-name {
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .enemy-stats {
+    display: flex;
+    gap: 16px;
+    margin: 1rem 0;
+  }
+
+  .enemy-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: var(--radius-md);
+    flex: 1;
+  }
+
+  .enemy-stat-value {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .enemy-stat-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .enemy-actions {
+    margin-top: 1rem;
+  }
+</style>
+{% endblock head %}
+
+{% block body %}
+<div class="page-header fade-in">
+  <h1 class="page-title">⚔️ Challenges</h1>
+  <p class="page-subtitle">Face your enemies. The more tasks you neglect, the harder they hit!</p>
+</div>
+
+<div class="challenges-grid">
+  {% for enemy in enemies %}
+  <div class="enemy-card fade-in" style="animation-delay: {{ forloop.counter0 }}50ms;">
+    <div class="enemy-banner">
+      {% if enemy.display_picture %}
+      <img src="{{ enemy.display_picture.url }}" alt="{{ enemy.name }}">
+      {% else %}
+      <span class="enemy-banner-icon">👹</span>
+      {% endif %}
+    </div>
+    <div class="enemy-body">
+      <h3 class="enemy-name">{{ enemy.name }}</h3>
+      <div class="stat-bar stat-bar-enemy">
+        <div class="stat-bar-fill" style="width: {% widthratio enemy.health enemy.max_health 100 %}%;"></div>
+      </div>
+      <span class="stat-label" style="margin-top:4px;">
+        <span>HP: {{ enemy.health }}/{{ enemy.max_health }}</span>
+      </span>
+      <div class="enemy-stats">
+        <div class="enemy-stat">
+          <span class="enemy-stat-value text-ruby">{{ enemy.damage_strength }}</span>
+          <span class="enemy-stat-label">Damage</span>
+        </div>
+        <div class="enemy-stat">
+          <span class="enemy-stat-value text-gold">{{ enemy.max_health }}</span>
+          <span class="enemy-stat-label">Max HP</span>
+        </div>
+        <div class="enemy-stat">
+          <span class="enemy-stat-value">{{ enemy.attack_frequency_hours }}h</span>
+          <span class="enemy-stat-label">Attack Rate</span>
+        </div>
+      </div>
+      <div class="enemy-actions">
+        <a href="{% url 'enemy_detail' enemy.id %}" class="btn btn-danger" style="width:100%;">Challenge ⚔️</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state" style="grid-column: 1 / -1;">
+    <div class="empty-state-icon">⚔️</div>
+    <p class="empty-state-text">No enemies to fight right now. Peace reigns... for now.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock body %}

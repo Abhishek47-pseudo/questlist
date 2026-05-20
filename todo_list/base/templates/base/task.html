@@ -1,0 +1,33 @@
+
+{% comment %} <h1>Task: {{task}}</h1> {% endcomment %}
+<!-- base/task.html -->
+{% extends 'base/main.html' %} 
+{% load static %}
+
+{% block head %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Detail</title>
+{% endblock head %}
+{% block body %}
+<h1>Task Detail</h1>
+<p>Title: {{ task.title }}</p>
+<p>Description: {{ task.description }}</p>
+<p>Complete: {{ task.complete }}</p>
+
+{% if not task.complete %}
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" name="complete_task" value="true">Mark as Complete</button>
+    </form>
+{% else %}
+    <p>This task is already completed.</p>
+{% endif %}
+
+<a href="{% url 'task-list' %}">Back to Task List</a>
+    {% endif %}
+
+    <a href="{% url 'task-list' %}">Back to Task List</a>
+{% endblock body %}
+
+

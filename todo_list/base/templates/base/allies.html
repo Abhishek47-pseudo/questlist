@@ -1,0 +1,187 @@
+{% extends 'base/main.html' %}
+{% load static %}
+
+{% block title %}<title>Allies — QuestList</title>{% endblock %}
+
+{% block head %}
+<style>
+    .allies-layout {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .friend-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+
+    .friend-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .friend-card:hover {
+        border-color: var(--border-gold);
+        transform: translateY(-2px);
+    }
+
+    .friend-avatar {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .friend-name {
+        font-family: var(--font-heading);
+        font-size: 1.1rem;
+        color: var(--text-primary);
+    }
+
+    .friend-stats {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin: 1rem 0;
+    }
+
+    .friend-stat {
+        text-align: center;
+    }
+
+    .friend-stat-value {
+        display: block;
+        font-weight: 700;
+        font-size: 1rem;
+        font-family: var(--font-heading);
+    }
+
+    .friend-stat-label {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+    }
+
+    .request-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: var(--radius-md);
+        margin-bottom: 8px;
+    }
+
+    .request-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .request-actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    @media (max-width: 800px) {
+        .allies-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock head %}
+
+{% block body %}
+<div class="page-header fade-in">
+    <h1 class="page-title">🤝 Allies</h1>
+    <p class="page-subtitle">Your companions on this adventure</p>
+</div>
+
+<div class="allies-layout">
+    <!-- Friends Grid -->
+    <div>
+        <h2 style="font-size:1.1rem; margin-bottom:1rem; color:var(--text-secondary);">Your Allies ({{ friends|length
+            }})</h2>
+        <div class="friend-grid">
+            {% for friend in friends %}
+            <div class="friend-card fade-in" style="animation-delay: {{ forloop.counter0 }}50ms;">
+                <div class="friend-avatar">🛡️</div>
+                <h3 class="friend-name">{{ friend.username }}</h3>
+                <span class="badge badge-gold">Lv. {{ friend.level }}</span>
+                <div class="friend-stats">
+                    <div class="friend-stat">
+                        <span class="friend-stat-value text-gold">{{ friend.total_exp }}</span>
+                        <span class="friend-stat-label">XP</span>
+                    </div>
+                    <div class="friend-stat">
+                        <span class="friend-stat-value text-emerald">{{ friend.health }}</span>
+                        <span class="friend-stat-label">HP</span>
+                    </div>
+                </div>
+                <form action="{% url 'remove_friend' friend.user.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm" style="width:100%;">Remove Ally</button>
+                </form>
+            </div>
+            {% empty %}
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <div class="empty-state-icon">🤝</div>
+                <p class="empty-state-text">No allies yet. Send friend requests to other adventurers!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Sidebar: Requests & Add -->
+    <div class="sidebar">
+        <!-- Pending Requests -->
+        <div class="card fade-in" style="animation-delay: 0.2s;">
+            <h3 class="card-title mb-1">📬 Friend Requests</h3>
+            {% for req in pending_requests %}
+            <div class="request-item">
+                <div class="request-info">
+                    <span>🛡️</span>
+                    <strong>{{ req.sender.username }}</strong>
+                </div>
+                <div class="request-actions">
+                    <form action="{% url 'accept_friend_request' req.id %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                    </form>
+                    <form action="{% url 'decline_friend_request' req.id %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted" style="font-size:0.85rem; padding:0.5rem 0;">No pending requests.</p>
+            {% endfor %}
+        </div>
+
+        <!-- Send Request -->
+        <div class="card fade-in" style="animation-delay: 0.3s;">
+            <h3 class="card-title mb-1">➕ Add Ally</h3>
+            <p class="text-muted" style="font-size:0.8rem; margin-bottom:1rem;">Send a friend request to another
+                adventurer.</p>
+            {% for user in all_users %}
+            <div class="request-item">
+                <div class="request-info">
+                    <span>👤</span>
+                    <span>{{ user.username }}</span>
+                </div>
+                <form action="{% url 'send_friend_request' user.id %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-sm">Add</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock body %}

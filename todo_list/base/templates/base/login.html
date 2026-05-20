@@ -1,0 +1,93 @@
+{% extends 'base/main.html' %}
+{% load static %}
+
+{% block title %}<title>Login — QuestList</title>{% endblock %}
+
+{% block head %}
+<style>
+    .auth-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 160px);
+        padding: 2rem;
+    }
+
+    .auth-card {
+        width: 100%;
+        max-width: 420px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: 2.5rem;
+        backdrop-filter: blur(16px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .auth-icon {
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-title {
+        font-family: var(--font-heading);
+        font-size: 1.8rem;
+        background: var(--gradient-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .auth-subtitle {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-top: 4px;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .auth-submit {
+        width: 100%;
+        margin-top: 1rem;
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 1.5rem;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    .auth-footer a {
+        color: var(--gold);
+        font-weight: 600;
+    }
+</style>
+{% endblock head %}
+
+{% block body %}
+<div class="auth-container">
+    <div class="auth-card fade-in">
+        <div class="auth-header">
+            <div class="auth-icon">⚔️</div>
+            <h1 class="auth-title">Welcome Back</h1>
+            <p class="auth-subtitle">Log in to continue your adventure</p>
+        </div>
+        <form method="POST" class="form-group">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary btn-lg auth-submit">Enter the Realm ⚔️</button>
+        </form>
+        <div class="auth-footer">
+            New adventurer? <a href="{% url 'register' %}">Register Now</a>
+        </div>
+    </div>
+</div>
+{% endblock body %}

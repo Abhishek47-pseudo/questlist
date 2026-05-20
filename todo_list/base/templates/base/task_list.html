@@ -1,0 +1,188 @@
+{% extends 'base/main.html' %}
+{% load static %}
+
+{% block title %}<title>Dashboard — QuestList</title>{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'CSS/index.css' %}" type="text/css">
+{% endblock head %}
+
+{% block body %}
+<div class="dashboard">
+    <!-- Hero Stats Row -->
+    <div class="stats-row fade-in">
+        <div class="stat-card stat-level">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ level }}</span>
+                <span class="stat-name">Level</span>
+            </div>
+        </div>
+        <div class="stat-card stat-health">
+            <div class="stat-icon">❤️</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ health }}/{{ max_health }}</span>
+                <span class="stat-name">Health</span>
+                <div class="stat-bar stat-bar-health">
+                    <div class="stat-bar-fill" style="width: {{ profile.health_percent }}%;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="stat-card stat-xp">
+            <div class="stat-icon">✨</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ total_exp }} XP</span>
+                <span class="stat-name">Experience</span>
+                <div class="stat-bar stat-bar-xp">
+                    <div class="stat-bar-fill" style="width: {{ profile.xp_progress_percent }}%;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="stat-card stat-coins">
+            <div class="stat-icon">💰</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ total_coins }}</span>
+                <span class="stat-name">Gold Coins</span>
+            </div>
+        </div>
+        <div class="stat-card stat-streak">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ current_streak }}</span>
+                <span class="stat-name">Day Streak</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="dashboard-grid">
+        <!-- Quest Log (Tasks) -->
+        <div class="card quest-log fade-in" style="animation-delay: 0.1s;">
+            <div class="card-header">
+                <h2 class="card-title">📜 Quest Log</h2>
+                <div class="quest-actions">
+                    <span class="badge badge-gold">{{ count }} active</span>
+                    <a href="{% url 'task-create' %}" class="btn btn-primary btn-sm">+ New Quest</a>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <form method="get" class="quest-search">
+                <input type="text" name="search-area" value="{{ search_input }}" placeholder="Search quests...">
+            </form>
+
+            <!-- Task List -->
+            <div class="quest-list">
+                {% for task in tasks %}
+                <div
+                    class="quest-item {% if task.complete %}quest-complete{% endif %} {% if task.is_overdue %}quest-overdue{% endif %}">
+                    <div class="quest-left">
+                        {% if task.complete %}
+                        <span class="quest-status-icon completed">✓</span>
+                        {% elif task.is_overdue %}
+                        <span class="quest-status-icon overdue pulse">!</span>
+                        {% else %}
+                        <span class="quest-status-icon active">◆</span>
+                        {% endif %}
+                        <div class="quest-info">
+                            <a href="{% url 'task-update' task.id %}" class="quest-title">{{ task.title }}</a>
+                            <div class="quest-meta">
+                                <span
+                                    class="badge badge-{% if task.difficulty == 'easy' %}emerald{% elif task.difficulty == 'hard' %}ruby{% elif task.difficulty == 'epic' %}purple{% else %}sapphire{% endif %}">{{
+                                    task.get_difficulty_display }}</span>
+                                <span class="quest-reward">+{{ task.xp_offered }} XP · +{{ task.coins_offered }}
+                                    💰</span>
+                                {% if task.due_date %}
+                                <span class="quest-due {% if task.is_overdue %}text-ruby{% endif %}">📅 {{ task.due_date
+                                    }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="quest-right">
+                        {% if not task.complete %}
+                        <form action="{% url 'mark_task_complete' task.id %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success btn-sm">Complete ⚔️</button>
+                        </form>
+                        {% endif %}
+                        <a href="{% url 'task-delete' task.id %}" class="btn btn-danger btn-sm" title="Delete">🗑️</a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">📜</div>
+                    <p class="empty-state-text">No quests yet. Create your first quest to begin your adventure!</p>
+                    <a href="{% url 'task-create' %}" class="btn btn-primary mt-2">Create Quest</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Welcome Card -->
+            <div class="card welcome-card fade-in" style="animation-delay: 0.2s;">
+                <h3>Welcome, <span class="text-gold">{{ request.user.username|title }}</span>!</h3>
+                <p class="text-muted" style="margin-top:4px; font-size:0.85rem;">
+                    Level {{ level }} Adventurer
+                </p>
+                <div class="welcome-stats mt-2">
+                    <div class="mini-stat">
+                        <span class="mini-stat-value">{{ tasks_completed }}</span>
+                        <span class="mini-stat-label">Quests Done</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-stat-value">{{ current_streak }}🔥</span>
+                        <span class="mini-stat-label">Streak</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory -->
+            <div class="card inventory-card fade-in" style="animation-delay: 0.3s;">
+                <div class="card-header">
+                    <h3 class="card-title">🎒 Inventory</h3>
+                    <a href="{% url 'shop' %}" class="btn btn-secondary btn-sm">Shop</a>
+                </div>
+                <div class="inventory-grid">
+                    {% for inv_item in inventory %}
+                    <div class="inventory-slot">
+                        <div class="item-icon">
+                            {% if inv_item.item.item_type == 'weapon' %}⚔️{% elif inv_item.item.item_type == 'potion'
+                            %}🧪{% else %}📦{% endif %}
+                        </div>
+                        <div class="item-info">
+                            <span class="item-name">{{ inv_item.item.name }}</span>
+                            <span class="item-qty">x{{ inv_item.quantity }}</span>
+                        </div>
+                        {% if inv_item.item.item_type == 'potion' %}
+                        <form action="{% url 'use_item' inv_item.id %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success btn-sm" title="Use">Use</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <div class="empty-state" style="padding:1rem;">
+                        <p class="text-muted" style="font-size:0.85rem;">Inventory empty. Visit the <a
+                                href="{% url 'shop' %}">shop</a>!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="card fade-in" style="animation-delay: 0.4s;">
+                <h3 class="card-title mb-1">⚡ Quick Actions</h3>
+                <div class="quick-links">
+                    <a href="{% url 'challenges' %}" class="quick-link">⚔️ Fight Enemies</a>
+                    <a href="{% url 'friends' %}" class="quick-link">🤝 View Allies</a>
+                    <a href="{% url 'leaderboard' %}" class="quick-link">🏆 Leaderboard</a>
+                    <a href="{% url 'profile' %}" class="quick-link">👤 My Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock body %}

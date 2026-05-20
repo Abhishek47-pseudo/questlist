@@ -1,0 +1,6 @@
+<h1>Inventory</h1>
+<ul>
+{% for inv_item in inventory %}
+    <li>{{ inv_item.item.name }}</li>
+{% endfor %}
+</ul>

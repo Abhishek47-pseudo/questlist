@@ -1,0 +1,90 @@
+﻿{% extends 'base/main.html' %}
+{% load static %}
+
+{% block title %}<title>Leaderboard</title>{% endblock %}
+
+{% block head %}
+<style>
+.leaderboard-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+.leaderboard-table th { font-family: var(--font-heading); color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 16px; text-align: left; }
+.leaderboard-table td { padding: 14px 16px; background: var(--bg-card); color: var(--text-primary); font-size: 0.95rem; }
+.leaderboard-table tr td:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
+.leaderboard-table tr td:last-child { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+.rank-badge { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 700; font-size: 0.85rem; }
+.rank-1 { background: var(--gradient-gold); color: #000; }
+.rank-2 { background: linear-gradient(135deg, #9CA3AF, #6B7280); color: #fff; }
+.rank-3 { background: linear-gradient(135deg, #D97706, #92400E); color: #fff; }
+.rank-other { background: rgba(255,255,255,0.05); color: var(--text-secondary); }
+.lb-user { display: flex; align-items: center; gap: 10px; }
+.lb-user-avatar { font-size: 1.3rem; }
+.lb-user-name { font-weight: 600; }
+.lb-xp { font-family: var(--font-heading); font-weight: 700; color: var(--gold); }
+.lb-level { font-family: var(--font-heading); }
+.your-rank { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem; background: rgba(245,158,11,0.06); border: 1px solid var(--border-gold); border-radius: var(--radius-lg); margin-bottom: 2rem; }
+.your-rank-label { color: var(--text-secondary); font-size: 0.9rem; }
+.your-rank-value { font-family: var(--font-heading); font-size: 1.8rem; font-weight: 700; color: var(--gold); }
+</style>
+{% endblock head %}
+
+{% block body %}
+<div class="page-header fade-in">
+    <h1 class="page-title">Leaderboard</h1>
+    <p class="page-subtitle">Top adventurers ranked by total experience</p>
+</div>
+
+<div class="your-rank fade-in">
+    <span class="your-rank-label">Your XP:</span>
+    <span class="your-rank-value">{{ profile.total_exp }} XP</span>
+    <span class="your-rank-label">|</span>
+    <span class="your-rank-label">Level:</span>
+    <span class="your-rank-value">{{ profile.level }}</span>
+</div>
+
+<div class="card fade-in" style="animation-delay:0.1s; overflow-x:auto;">
+    <table class="leaderboard-table">
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Adventurer</th>
+                <th>Level</th>
+                <th>XP</th>
+                <th>Quests</th>
+                <th>Streak</th>
+            </tr>
+        </thead>
+        <tbody>
+{% for player in rankings %}
+            <tr>
+                <td>
+{% if forloop.counter == 1 %}
+                    <span class="rank-badge rank-1">&#x1F451;</span>
+{% elif forloop.counter == 2 %}
+                    <span class="rank-badge rank-2">&#x1F948;</span>
+{% elif forloop.counter == 3 %}
+                    <span class="rank-badge rank-3">&#x1F949;</span>
+{% else %}
+                    <span class="rank-badge rank-other">{{ forloop.counter }}</span>
+{% endif %}
+                </td>
+                <td>
+                    <div class="lb-user">
+                        <span class="lb-user-avatar">&#x1F6E1;&#xFE0F;</span>
+                        <span class="lb-user-name">{{ player.user.username }}</span>
+                    </div>
+                </td>
+                <td class="lb-level">{{ player.level }}</td>
+                <td class="lb-xp">{{ player.total_exp }}</td>
+                <td>{{ player.tasks_completed }}</td>
+                <td>{{ player.current_streak }}</td>
+            </tr>
+{% empty %}
+            <tr>
+                <td colspan="6" style="text-align:center; padding:2rem;">
+                    <p class="text-muted">No adventurers yet. Be the first to climb the ranks!</p>
+                </td>
+            </tr>
+{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock body %}

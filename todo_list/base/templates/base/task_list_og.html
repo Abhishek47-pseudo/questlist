@@ -1,0 +1,101 @@
+{% extends 'base/main.html' %}
+{% load static %}
+
+{% block head %}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="{% static 'CSS/index.css' %}" type="text/css">
+<link rel="stylesheet" href="{% static 'CSS/healthbar.css' %}" type="text/css">
+<script src="{% static 'JS/healthbar.js' %}"></script>
+<title>This is Test Page!</title>
+{% endblock head %}
+{% block searchbar %}
+<div id="search-add-wrapper" style="margin-top:20px; display:flex;">
+    <li class="nav-item-right">
+        <form method="get">
+            <input type="text" name="search-area" value="{{search_input}}">
+            <input class="button" type="submit" value="SEARCH">
+        </form>
+    </li>
+</div>
+{% endblock searchbar %}
+{% block body %}
+<div class="screen" style="background-image: url({% static 'image/background.png' %}); height : 700px;">
+    <div class="holder">
+        <div class="box" id="box3">
+            <div class="header-bar">
+                <div>
+                    <span>Welcome {{request.user|title}}!</span>
+                </div>
+            </div>
+            <div class='inventory'>
+                <h1>Inventory</h1>
+                <ul class='inventory-items'>
+                    {% for inv_item in inventory %}
+                    <li>{{ inv_item.item.name }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        <!-- <div class="box" id="box1">
+            <progress value="100" max="100" id='healthbar'></progress>
+            <script>
+                setInterval(function(){
+                    let healthvariable = document.getElementById("health")
+                },1);
+            </script>
+        </div> -->
+        <div class="box" id="box1">
+            <p>Health: {{ health }}</p>
+            <progress value="{{ health }}" max="{{ max_health }}" id="healthbar"></progress>
+            <br>
+            <p>Experience: {{ total_exp }}</p>
+            <progress value="{{ total_exp }}" max="{{required_xp}}" id="healthbar"></progress>
+            
+        </div>
+        
+        <div class="box" id="box4">
+            <div class="header-bar">
+                <h1><a id='takes-home' href="/">Todos</h1>
+            </div>
+            <h2>
+                <div class='create-task-icon'>
+                    <a id='create-task-icon' href="{% url 'task-create' %}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                            class="bi bi-plus-circle-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3z" />
+                        </svg>
+                    </a>
+                </div>
+            </h2>
+            <div class="task-items-wrapper">
+                {% for task in tasks %}
+                <div class="task-wrapper">
+                    {% if task.complete %}
+                    <div class="task-title">
+                        <div class="task-complete-icon"></div>
+                        <i><s><a href="{% url 'task-update' task.id %}">{{task}}</a></s></i>
+                    </div>
+                    {% else %}
+                    <div class="task-title">
+                        <div class="task-incomplete-icon"></div>
+                        <a href="{% url 'task-update' task.id %}">{{task}}</a>
+                    </div>
+                    {% endif %}
+                    <a class="delete-link" href="{% url 'task-delete' task.id %}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                            class="bi bi-trash-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
+                        </svg>
+                    </a>
+                </div>
+                {% empty %}
+                <h3>No Items in list</h3>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock body %}
